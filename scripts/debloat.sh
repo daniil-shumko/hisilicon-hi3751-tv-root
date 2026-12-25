@@ -53,7 +53,8 @@ echo "== disabling"
 for entry in "${PKGS[@]}"; do
   pkg="${entry%%|*}"
   why="${entry#*|}"
-  if ! sh_ "pm path $pkg" | grep -q package:; then
+  # Not `... | grep -q`: with pipefail, grep leaving early can make an installed package look missing.
+  if [[ "$(sh_ "pm path $pkg")" != *package:* ]]; then
     echo "  [skip] $pkg -- not installed"
     continue
   fi
